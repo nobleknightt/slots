@@ -4,15 +4,12 @@ from datetime import datetime, timedelta
 
 import httpx
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, Response, StreamingResponse
 
 DAYS_TO_FETCH = 15
 BATCH = 3
 
 app = FastAPI()
-
-
-# ── fetch ──────────────────────────────────────────────────────────────────
 
 
 async def fetch_slots(client: httpx.AsyncClient, date_str: str) -> list:
@@ -59,9 +56,6 @@ async def fetch_day(client: httpx.AsyncClient, date_str: str) -> dict:
         print(f"[ERROR] {date_str}: {type(e).__name__} ({elapsed:.2f}s)")
 
     return dict(schedule)
-
-
-# ── html builders ──────────────────────────────────────────────────────────
 
 
 def fmt(t: str) -> str:
@@ -145,6 +139,7 @@ PAGE_TEMPLATE = """\
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Badminton</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml"/>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -336,7 +331,14 @@ body {
 """
 
 
-# ── routes ─────────────────────────────────────────────────────────────────
+@app.get("/favicon.ico")
+async def favicon():
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+        '<text y=".9em" font-size="90">🏸</text>'
+        "</svg>"
+    )
+    return Response(content=svg, media_type="image/svg+xml")
 
 
 @app.get("/", response_class=HTMLResponse)
